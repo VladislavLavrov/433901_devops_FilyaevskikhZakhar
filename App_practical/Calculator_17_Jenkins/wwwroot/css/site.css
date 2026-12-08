@@ -1,0 +1,27 @@
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
+body{background:#fff0f1;color:#713342}
+.page{min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:18px 16px 40px}
+.calculator-card{width:min(100%,525px);background:#fff;border:1px solid #f0d9dd;border-radius:28px 28px 0 0;box-shadow:0 12px 35px rgba(145,39,65,.08);overflow:hidden;position:relative;padding:42px 40px 28px}
+.top-line{height:8px;position:absolute;top:0;left:0;right:0;background:linear-gradient(90deg,#e34a69,#a90e36)}
+.header{text-align:center;margin-bottom:38px}
+.icon{width:68px;height:68px;margin:0 auto 17px;display:grid;place-items:center;border-radius:22px;background:#fde6eb;color:#bd2046;font-size:36px;font-weight:700}
+.eyebrow{color:#c65a72;font-size:14px;font-weight:800;letter-spacing:3px;margin-bottom:14px}
+h1{margin:0;color:#8d1937;font-size:36px;line-height:1.15}
+.header p{color:#a58b91;margin:16px 0 0;font-size:16px}
+.field{margin-bottom:26px}
+.field label{display:block;font-weight:700;margin-bottom:10px;color:#713342}
+.field input{width:100%;height:61px;border:1px solid #e6cbd1;border-radius:14px;padding:0 18px;font-size:17px;color:#38252a;background:#fffafb;outline:none}
+.field input:focus{border-color:#c51f48;box-shadow:0 0 0 3px rgba(197,31,72,.09)}
+.operations{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.operation{height:60px;border:1px solid #e8cfd4;border-radius:14px;background:#fff1f3;color:#a91e40;font-size:27px;font-weight:700;cursor:pointer}
+.operation.selected{background:#c51f48;border-color:#c51f48;color:#fff;box-shadow:0 7px 15px rgba(197,31,72,.2)}
+.calculate{width:100%;height:65px;margin-top:14px;border:0;border-radius:15px;background:linear-gradient(100deg,#e34b69,#b3133c);color:white;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 9px 18px rgba(197,31,72,.16)}
+.calculate span{margin-left:10px;font-size:23px}
+.message,.result{margin-top:22px;padding:17px 20px;border-radius:14px}
+.error{background:#fff0f0;color:#b4233f;border:1px solid #f2cbd2}
+.result{background:#fff4f6;border:1px solid #f0d4da;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.result span{color:#85505d;font-weight:600}
+.result strong{color:#b3133c;font-size:25px;overflow-wrap:anywhere}
+footer{margin-top:28px;text-align:center;color:#a58b91;font-size:12px}
+@media(max-width:480px){.calculator-card{padding:36px 22px 24px}h1{font-size:31px}.operations{gap:8px}}
