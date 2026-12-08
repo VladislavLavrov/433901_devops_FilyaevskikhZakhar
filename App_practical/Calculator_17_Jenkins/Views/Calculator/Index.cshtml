@@ -1,0 +1,43 @@
+@model CalculatorModel
+@{ ViewData["Title"] = "Простой калькулятор"; }
+<main class="page">
+    <section class="calculator-card">
+        <div class="top-line"></div>
+        <header class="header">
+            <div class="icon">±</div>
+            <div class="eyebrow">ПРОСТОЙ</div>
+            <h1>Калькулятор</h1>
+            <p>Введите два числа и выберите действие</p>
+        </header>
+        <form asp-controller="Calculator" asp-action="Index" method="post">
+            @Html.AntiForgeryToken()
+            <div class="field">
+                <label asp-for="FirstNumber">Первое число</label>
+                <input asp-for="FirstNumber" type="number" step="any" required />
+            </div>
+            <div class="field">
+                <label asp-for="SecondNumber">Второе число</label>
+                <input asp-for="SecondNumber" type="number" step="any" required />
+            </div>
+            <div class="field">
+                <label>Действие</label>
+                <div class="operations">
+                    <button type="submit" name="Operation" value="+" class="operation @(Model.Operation == "+" ? "selected" : "")">+</button>
+                    <button type="submit" name="Operation" value="-" class="operation @(Model.Operation == "-" ? "selected" : "")">−</button>
+                    <button type="submit" name="Operation" value="*" class="operation @(Model.Operation == "*" ? "selected" : "")">×</button>
+                    <button type="submit" name="Operation" value="/" class="operation @(Model.Operation == "/" ? "selected" : "")">÷</button>
+                </div>
+            </div>
+            <button class="calculate" type="submit">Вычислить <span>→</span></button>
+        </form>
+        @if (!string.IsNullOrWhiteSpace(Model.Error))
+        {
+            <div class="message error">@Model.Error</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.Result))
+        {
+            <div class="result"><span>Результат операции</span><strong>@Model.Result</strong></div>
+        }
+        <footer>Группа 433901 · Филяевских Захар Олегович</footer>
+    </section>
+</main>
