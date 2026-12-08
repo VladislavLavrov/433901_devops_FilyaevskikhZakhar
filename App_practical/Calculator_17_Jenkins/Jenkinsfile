@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -7,15 +8,20 @@ pipeline {
                 echo 'Hello jenkins'
             }
         }
+
         stage('Build Docker Image') {
             steps {
-                sh 'ls -la'
-                sh 'docker compose build'
+                dir('App_practical/Calculator_17_Jenkins') {
+                    sh 'docker compose -p calculator_17_jenkins build'
+                }
             }
         }
-        stage('Start Docker Container') {
+
+        stage('Deploy to Server') {
             steps {
-                sh 'docker compose up -d'
+                dir('App_practical/Calculator_17_Jenkins') {
+                    sh 'docker compose -p calculator_17_jenkins up -d --force-recreate'
+                }
             }
         }
     }
