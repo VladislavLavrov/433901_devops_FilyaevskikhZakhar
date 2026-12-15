@@ -1,0 +1,67 @@
+@model CalculationInput
+@{
+    var result = ViewBag.Result as CalculationResult;
+    var history = ViewBag.History as List<CalculationRecord> ?? new List<CalculationRecord>();
+    bool dbAvailable = ViewBag.DatabaseAvailable is bool b && b;
+}
+<section class="intro">
+    <div class="eyebrow">РАСЧЁТНЫЙ МОДУЛЬ</div>
+    <h1>Подбор параметров обработки чугуна</h1>
+    <p>Введите исходные показатели плавки и параметры реагента. Система оценит массу удаляемой серы и ориентировочную потребность в десульфурирующем реагенте.</p>
+    <div class="db-state"><span class="dot @(dbAvailable ? "online" : "offline")"></span>База данных: @(dbAvailable ? "подключена" : "не подключена — расчёт доступен, история не сохраняется")</div>
+</section>
+<div class="main-grid">
+    <section class="panel input-panel">
+        <div class="panel-heading"><div><div class="eyebrow">ШАГ 01</div><h2>Исходные данные</h2></div><span class="tag">ПАРАМЕТРЫ ПЛАВКИ</span></div>
+        <form asp-action="Calculate" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+            <div class="field"><label asp-for="IronMassTonnes"></label><div class="input-wrap"><input asp-for="IronMassTonnes" type="number" step="0.1"/><span>т</span></div><span asp-validation-for="IronMassTonnes" class="validation"></span></div>
+            <div class="two-col">
+                <div class="field"><label asp-for="InitialSulfurPercent"></label><div class="input-wrap"><input asp-for="InitialSulfurPercent" type="number" step="0.001"/><span>%</span></div><span asp-validation-for="InitialSulfurPercent" class="validation"></span></div>
+                <div class="field"><label asp-for="TargetSulfurPercent"></label><div class="input-wrap"><input asp-for="TargetSulfurPercent" type="number" step="0.001"/><span>%</span></div><span asp-validation-for="TargetSulfurPercent" class="validation"></span></div>
+            </div>
+            <div class="field"><label asp-for="TemperatureCelsius"></label><div class="input-wrap"><input asp-for="TemperatureCelsius" type="number" step="1"/><span>°C</span></div><span asp-validation-for="TemperatureCelsius" class="validation"></span></div>
+            <div class="separator"><span>ХАРАКТЕРИСТИКИ РЕАГЕНТА</span></div>
+            <div class="two-col">
+                <div class="field"><label asp-for="ReagentPurityPercent"></label><div class="input-wrap"><input asp-for="ReagentPurityPercent" type="number" step="1"/><span>%</span></div><span asp-validation-for="ReagentPurityPercent" class="validation"></span></div>
+                <div class="field"><label asp-for="ReagentUtilizationPercent"></label><div class="input-wrap"><input asp-for="ReagentUtilizationPercent" type="number" step="1"/><span>%</span></div><span asp-validation-for="ReagentUtilizationPercent" class="validation"></span></div>
+            </div>
+            <div class="field"><label asp-for="ReagentFactor"></label><div class="input-wrap"><input asp-for="ReagentFactor" type="number" step="0.1"/><span>кг/кг</span></div><span asp-validation-for="ReagentFactor" class="validation"></span></div>
+            <button class="primary-btn" type="submit">Рассчитать параметры <span>→</span></button>
+        </form>
+    </section>
+    <section class="right-column">
+        @if (result != null)
+        {
+            <div class="panel result-panel">
+                <div class="panel-heading"><div><div class="eyebrow">ШАГ 02</div><h2>Результаты расчёта</h2></div><span class="tag result-tag">ГОТОВО</span></div>
+                <div class="hero-result"><div class="result-label">Ориентировочная потребность в реагенте</div><div class="big-number">@result.ReagentRequiredKg.ToString("N1") <small>кг</small></div><div class="sub-result">@result.ReagentPerTonneKg.ToString("N2") кг на 1 тонну чугуна</div></div>
+                <div class="metrics-grid">
+                    <div class="metric"><span>Удаляемая сера</span><strong>@result.SulfurRemovedKg.ToString("N2") кг</strong></div>
+                    <div class="metric"><span>Степень десульфурации</span><strong>@result.RemovalEfficiencyPercent.ToString("N1") %</strong></div>
+                    <div class="metric"><span>Сера после обработки</span><strong>@result.FinalSulfurMassKg.ToString("N2") кг</strong></div>
+                    <div class="metric"><span>Температура чугуна</span><strong>@result.Input.TemperatureCelsius °C</strong></div>
+                </div>
+                <div class="assessment">@result.Assessment</div>
+                <div class="save-state">@(result.SavedToDatabase ? "✓ Результат сохранён в PostgreSQL." : "Результат рассчитан, но не сохранён: проверьте подключение к PostgreSQL.")</div>
+            </div>
+        }
+        else
+        {
+            <div class="panel placeholder-panel"><div class="placeholder-icon">∑</div><div class="eyebrow">РЕЗУЛЬТАТ РАСЧЁТА</div><h2>Здесь появятся итоги</h2><p>Заполните параметры слева и нажмите «Рассчитать параметры». Результаты будут показаны в этом блоке.</p><div class="placeholder-line"></div><div class="placeholder-line short"></div></div>
+        }
+        <div class="panel formula-panel"><div class="eyebrow">МЕТОДИКА</div><h3>Принцип расчёта</h3><p>Масса удаляемой серы определяется по разности начального и целевого содержания. Расход реагента рассчитывается с учётом его чистоты и коэффициента использования.</p><div class="formula">m<sub>р</sub> = m<sub>S</sub> × K / (P × U)</div><div class="formula-note">где K — удельный коэффициент, P — чистота реагента, U — коэффициент использования.</div></div>
+    </section>
+</div>
+<section class="panel history-panel">
+    <div class="panel-heading"><div><div class="eyebrow">ЖУРНАЛ</div><h2>Последние расчёты</h2></div><span class="tag">POSTGRESQL</span></div>
+    @if (history.Count == 0) { <p class="empty-history">Сохранённых расчётов пока нет. После подключения базы данных здесь появится история операций.</p> }
+    else
+    {
+        <div class="table-scroll"><table><thead><tr><th>Дата и время</th><th>Масса, т</th><th>S нач., %</th><th>S цел., %</th><th>Удалено S, кг</th><th>Реагент, кг</th><th>Эффективность</th></tr></thead><tbody>
+        @foreach (var item in history) { <tr><td>@item.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td><td>@item.IronMassTonnes.ToString("N1")</td><td>@item.InitialSulfurPercent.ToString("N3")</td><td>@item.TargetSulfurPercent.ToString("N3")</td><td>@item.SulfurRemovedKg.ToString("N2")</td><td>@item.ReagentRequiredKg.ToString("N1")</td><td>@item.RemovalEfficiencyPercent.ToString("N1") %</td></tr> }
+        </tbody></table></div>
+    }
+</section>
+<div class="disclaimer"><strong>Важно.</strong> Математическая модель в этой версии учебная и упрощённая: коэффициент расхода реагента задан как настраиваемый параметр. Расчёт не учитывает химический состав чугуна и шлака, тип реагента, кинетику реакции, интенсивность перемешивания и другие технологические факторы. Результаты нельзя использовать для управления реальным металлургическим процессом.</div>
