@@ -20,12 +20,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddOpenTelemetry()
-    .WithMetrics(metrics =>
+    .WithMetrics(meterProviderBuilder =>
     {
-        metrics.AddPrometheusExporter();
+        meterProviderBuilder.AddPrometheusExporter();
 
-        metrics.AddMeter(
-            "Calculator.Metrics",
+        meterProviderBuilder.AddAspNetCoreInstrumentation();
+
+        meterProviderBuilder.AddMeter(
+                    "Calculator.Metrics",
             "Microsoft.AspNetCore.Hosting",
             "Microsoft.AspNetCore.Server.Kestrel",
             "Microsoft.AspNetCore.Http.Connections");
