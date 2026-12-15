@@ -1,0 +1,30 @@
+
+name: Build and Test DesulfurizationOptimizer
+
+on:
+  push:
+    branches: [ "homework" ]
+  pull_request:
+    branches: [ "homework" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore App_home/DesulfurizationOptimizer/DesulfurizationOptimizer.sln
+
+      - name: Build application
+        run: dotnet build App_home/DesulfurizationOptimizer/DesulfurizationOptimizer.sln --no-restore --configuration Release
+
+      - name: Build Docker image
+        run: docker build -t desulfurization-optimizer:latest App_home/DesulfurizationOptimizer
